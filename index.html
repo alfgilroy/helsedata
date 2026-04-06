@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>HelseDataApp</title>
+  <style>
+    :root {
+      --bg: #f0f4f8;
+      --surface: #ffffff;
+      --surface2: #f8fafc;
+      --accent: #2563eb;
+      --accent-light: #eff6ff;
+      --green: #059669;
+      --green-light: #ecfdf5;
+      --warn: #d97706;
+      --warn-light: #fffbeb;
+      --red: #dc2626;
+      --red-light: #fef2f2;
+      --text: #111827;
+      --text2: #6b7280;
+      --text3: #9ca3af;
+      --border: #e5e7eb;
+      --border2: #d1d5db;
+      --radius: 14px;
+      --pill: 99px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.05), 0 2px 4px rgba(0,0,0,0.04);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 15px;
+      min-height: 100vh;
+      padding-bottom: 100px;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+    .logo { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; color: var(--text); }
+    .logo span { color: var(--accent); }
+    .sync-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: var(--pill);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text2);
+      transition: all 0.3s;
+    }
+    .sync-badge.syncing { color: var(--warn); border-color: var(--warn); background: var(--warn-light); }
+    .sync-badge.saved   { color: var(--green); border-color: var(--green); background: var(--green-light); }
+    .sync-badge.error   { color: var(--red);  border-color: var(--red); background: var(--red-light); }
+
+    /* ── Nav ── */
+    .nav {
+      display: flex;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text2);
+      padding: 12px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .nav-btn.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+
+    /* ── Views ── */
+    .view { display: none; padding: 16px 14px 0; }
+    .view.active { display: block; }
+
+    /* ── Date bar ── */
+    .date-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .date-label { font-size: 15px; font-weight: 700; color: var(--text); }
+    .time-label { font-size: 12px; color: var(--text2); }
+
+    /* ── Section ── */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .section-head {
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      background: #2563eb;
+      border-bottom: 1px solid #1d4ed8;
+    }
+    .section-head .ico { font-size: 16px; }
+    .section-head .ttl {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.92);
+      flex: 1;
+    }
+    .section-head .chv { color: rgba(255,255,255,0.6); font-size: 11px; transition: transform 0.2s; }
+    .section.collapsed .chv { transform: rotate(-90deg); }
+    .section.collapsed .section-body { display: none; }
+    .section-body { padding: 4px 16px 12px; }
+
+    /* ── Field row ── */
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+    .row:last-child { border-bottom: none; }
+    .row.col { flex-direction: column; align-items: flex-start; }
+    .lbl {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      flex: 1;
+      min-width: 0;
+    }
+    .lbl small {
+      display: inline;
+      font-size: 11px;
+      color: var(--text3);
+      font-weight: 400;
+    }
+
+    /* ── Segment ── */
+    .seg {
+      display: flex;
+      background: var(--surface2);
+      border-radius: var(--pill);
+      border: 1px solid var(--border2);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .seg button {
+      background: none;
+      border: none;
+      color: var(--text2);
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .seg button.on {
+      background: var(--accent);
+      color: white;
+      border-radius: var(--pill);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(37,99,235,0.3);
+    }
+    .seg.g button.on { background: var(--accent); box-shadow: 0 1px 3px rgba(37,99,235,0.3); }
+    .seg.w button.on { background: var(--accent); color: white; box-shadow: 0 1px 3px rgba(37,99,235,0.3); }
+    .seg.r button.on { background: var(--accent); color: white; box-shadow: 0 1px 3px rgba(37,99,235,0.3); }
+
+    /* ── Toggle ── */
+    .tog { position: relative; width: 44px; height: 25px; cursor: pointer; flex-shrink: 0; }
+    .tog input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .tog-track {
+      position: absolute; inset: 0;
+      background: #e5e7eb;
+      border: 1px solid var(--border2);
+      border-radius: 13px;
+      transition: 0.2s;
+    }
+    .tog-track::before {
+      content: '';
+      position: absolute;
+      height: 17px; width: 17px;
+      left: 3px; top: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .tog input:checked ~ .tog-track { background: var(--green); border-color: var(--green); }
+    .tog input:checked ~ .tog-track::before { transform: translateX(19px); }
+
+    /* ── Bio number input ── */
+    .bio-input {
+      width: 80px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 7px 10px;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+      -moz-appearance: textfield;
+    }
+    .bio-input::-webkit-inner-spin-button,
+    .bio-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .bio-input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .bio-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #e5e7eb; flex-shrink: 0; transition: background 0.2s;
+    }
+
+    /* ── Stepper ── */
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: var(--pill);
+      padding: 3px 8px;
+      flex-shrink: 0;
+    }
+    .step button {
+      background: none; border: none; color: var(--text);
+      font-size: 18px; cursor: pointer;
+      width: 26px; height: 26px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 50%;
+      transition: background 0.15s;
+    }
+    .step button:active { background: var(--border); }
+    .step .val { min-width: 24px; text-align: center; font-size: 15px; font-weight: 700; color: var(--text); }
+
+    /* ── Conditional ── */
+    .cond { display: none; }
+    .cond.on { display: flex; }
+
+    /* ── Textarea ── */
+    textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: none;
+      margin-top: 6px;
+    }
+    textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+
+    /* ── Select ── */
+    select {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 7px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    select:focus { outline: none; border-color: var(--accent); }
+
+    /* ── Submit ── */
+    .submit-wrap {
+      padding: 14px;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(to top, var(--bg) 70%, transparent);
+    }
+    .btn-submit {
+      width: 100%;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(37,99,235,0.35);
+      letter-spacing: 0.01em;
+    }
+    .btn-submit:active { transform: scale(0.99); opacity: 0.9; }
+    .btn-submit:disabled { background: var(--border2); color: var(--text3); cursor: default; box-shadow: none; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 90px; left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--text);
+      color: white;
+      padding: 10px 20px;
+      border-radius: var(--pill);
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 999;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.ok  { background: var(--green); }
+    .toast.err { background: var(--red); }
+
+    /* ── History ── */
+    .h-entry {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+    .h-date { font-size: 11px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+    .h-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .chip span { color: var(--text3); font-weight: 400; }
+    .h-note { font-size: 12px; color: var(--text2); font-style: italic; margin-top: 7px; }
+
+    /* ── Protocols ── */
+    .proto-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .proto-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .badge {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 3px 9px; border-radius: 12px;
+      background: var(--green-light); color: var(--green); border: 1px solid #a7f3d0;
+    }
+    .badge.old { background: var(--surface2); color: var(--text3); border: 1px solid var(--border); }
+    .proto-meta { font-size: 12px; color: var(--text2); margin-bottom: 8px; }
+    .supp-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 5px 0; border-bottom: 1px solid var(--border);
+      font-size: 13px; color: var(--text);
+    }
+    .supp-row:last-child { border-bottom: none; }
+    .sdot { width: 7px; height: 7px; background: var(--green); border-radius: 50%; flex-shrink: 0; }
+
+    .btn-new {
+      width: 100%;
+      background: none;
+      border: 1.5px dashed var(--border2);
+      color: var(--accent);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: all 0.15s;
+    }
+    .btn-new:active { background: var(--accent-light); }
+
+    /* ── Modal ── */
+    .overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 200;
+      align-items: flex-end;
+      justify-content: center;
+      backdrop-filter: blur(2px);
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius) var(--radius) 0 0;
+      padding: 22px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 -4px 24px rgba(0,0,0,0.1);
+    }
+    .modal h3 { font-size: 16px; font-weight: 700; margin-bottom: 16px; color: var(--text); }
+    .inp-grp { margin-bottom: 12px; }
+    .inp-grp label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text2); display: block; margin-bottom: 5px; }
+    .inp-grp input, .inp-grp select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .inp-grp input:focus, .inp-grp select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    .modal-btns { display: flex; gap: 10px; margin-top: 16px; }
+    .btn-cancel {
+      flex: 1; background: var(--surface2); border: 1px solid var(--border2);
+      color: var(--text2); border-radius: 8px; padding: 12px; font-size: 14px; cursor: pointer; font-weight: 500;
+    }
+    .btn-ok {
+      flex: 2; background: var(--accent); border: none;
+      color: white; border-radius: 8px; padding: 12px; font-size: 14px;
+      font-weight: 700; cursor: pointer;
+    }
+
+    /* ── Settings ── */
+    .s-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 16px; border-bottom: 1px solid var(--border);
+    }
+    .s-row:last-child { border-bottom: none; }
+    .s-lbl { font-size: 14px; font-weight: 500; color: var(--text); }
+    .s-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+    .btn-sm {
+      background: var(--surface2); border: 1px solid var(--border2);
+      color: var(--text2); border-radius: 8px;
+      padding: 7px 13px; font-size: 13px; cursor: pointer; font-weight: 500;
+      transition: all 0.15s;
+    }
+    .btn-sm:active { background: var(--accent); color: white; border-color: var(--accent); }
+
+    /* ── Loading screen ── */
+    #loading {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; min-height: 100vh; gap: 16px;
+      background: var(--bg);
+    }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Score tiles ── */
+    .score-tile {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-left: 4px solid #10b981;
+    }
+    .score-tile-label { font-size: 13px; font-weight: 600; color: #374151; }
+    .score-tile-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: #10b981;
+      min-width: 32px;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Loading -->
+<div id="loading">
+  <div class="spinner"></div>
+  <div style="color:var(--text2);font-size:14px;font-weight:500">Loading HelseDataApp…</div>
+</div>
+
+<!-- Main App (hidden until loaded) -->
+<div id="app" style="display:none">
+
+  <header>
+    <div class="logo">Helse<span>Data</span></div>
+    <div class="sync-badge" id="sync">Ready</div>
+  </header>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showView('log',this)">📝 Log</button>
+    <button class="nav-btn" onclick="showView('history',this)">📊 Analysis</button>
+    <button class="nav-btn" onclick="showView('supplements',this)">Supplements</button>
+    <button class="nav-btn" onclick="showView('settings',this)">⚙️ Settings</button>
+  </nav>
+
+  <!-- ══════════ LOG ══════════ -->
+  <div id="view-log" class="view active">
+
+    <div class="date-bar">
+      <div class="date-label" id="date-disp">—</div>
+      <div class="time-label" id="time-disp">—</div>
+    </div>
+
+    <!-- SYMPTOMS -->
+    <div class="section" id="s-symptoms">
+      <div class="section-head" onclick="toggleSec('s-symptoms')">
+        <span class="ico">🩺</span><span class="ttl">Symptoms</span><span class="chv">▼</span>
+      </div>
+      <div class="section-body">
+
+        <div class="row">
+          <div class="lbl">Energy</div>
+          <div class="seg g" id="sg-energy">
+            <button class="on" data-v="high"   onclick="pick(this);updateScore()">High</button>
+            <button            data-v="medium" onclick="pick(this);updateScore()">Med</button>
+            <button            data-v="low"    onclick="pick(this);updateScore()">Low</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="lbl">Fatigue</div>
+          <div class="seg w" id="sg-fatigue">
+            <button class="on" data-v="none"   onclick="pick(this);updateScore()">None</button>
+            <button            data-v="low"    onclick="pick(this);updateScore()">Low</button>
+            <button            data-v="medium" onclick="pick(this);updateScore()">Med</button>
+            <button            data-v="high"   onclick="pick(this);updateScore()">High</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="lbl">Leg pain/cramps</div>
+          <div class="seg w" id="sg-legpain">
+            <button class="on" data-v="none"   onclick="pick(this);updateScore()">None</button>
+            <button            data-v="low"    onclick="pick(this);updateScore()">Low</button>
+            <button            data-v="medium" onclick="pick(this);updateScore()">Med</button>
+            <button            data-v="high"   onclick="pick(this);updateScore()">High</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="lbl">BFS</div>
+          <div class="seg w" id="sg-bfs">
+            <button class="on" data-v="none"   onclick="pick(this);updateScore()">None</button>
+            <button            data-v="low"    onclick="pick(this);updateScore()">Low</button>
+            <button            data-v="medium" onclick="pick(this);updateScore()">Med</button>
+            <button            data-v="high"   onclick="pick(this);updateScore()">High</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="lbl">Reflux</div>
+          <div class="seg w" id="sg-reflux">
+            <button class="on" data-v="none"   onclick="pick(this);updateScore()">None</button>
+            <button            data-v="low"    onclick="pick(this);updateScore()">Low</button>
+            <button            data-v="medium" onclick="pick(this);updateScore()">Med</button>
+            <button            data-v="high"   onclick="pick(this);updateScore()">High</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="lbl">Symptom onset</div>
+          <select id="sel-onset" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:7px 10px;font-size:13px;">
+            <option value="N/A">N/A</option>
+            <option value="7">07:00</option>
+            <option value="8">08:00</option>
+            <option value="9">09:00</option>
+            <option value="10">10:00</option>
+            <option value="11">11:00</option>
+            <option value="12">12:00</option>
+            <option value="13">13:00</option>
+            <option value="14">14:00</option>
+            <option value="15">15:00</option>
+            <option value="16">16:00</option>
+            <option value="17">17:00</option>
+            <option value="18">18:00</option>
+            <option value="19">19:00</option>
+            <option value="20">20:00</option>
+            <option value="21">21:00</option>
+            <option value="22">22:00</option>
+            <option value="23">23:00</option>
+          </select>
+        </div>
+
+
+        <div class="row col" style="padding-top:10px">
+          <div class="lbl">Notes <small>Anything else worth capturing today</small></div>
+          <textarea id="gen-notes" rows="3" placeholder="Free observations…"></textarea>
+        </div>
+
+      </div>
+    </div>
+    <!-- STRESS -->
+    <div class="section" id="s-stress">
+      <div class="section-head" onclick="toggleSec('s-stress')">
+        <span class="ico">🧠</span><span class="ttl">Stress</span><span class="chv">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="row">
+          <div class="lbl">Stress level</div>
+          <div class="seg" id="sg-stress">
+            <button class="on" data-v="none" onclick="pick(this);updateScores()">None</button>
+            <button            data-v="low"  onclick="pick(this);updateScores()">Low</button>
+            <button            data-v="high" onclick="pick(this);updateScores()">High</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BIOMETRICS -->
+    <div class="section" id="s-bio">
+      <div class="section-head" onclick="toggleSec('s-bio')">
+        <span class="ico">❤️</span><span class="ttl">Biometrics <small style="font-weight:400;text-transform:none;font-size:10px;opacity:0.7">Last night</small></span><span class="chv">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="row">
+          <div class="lbl">Pulse low · <small>bpm</small></div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="bio-dot" id="dot-pulse"></div>
+            <div class="step">
+              <button onclick="stepBio('pulse',-1)">−</button>
+              <div class="val" id="v-bio-pulse">43</div>
+              <button onclick="stepBio('pulse',1)">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="lbl">HRV avg · <small>ms</small></div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="bio-dot" id="dot-hrv"></div>
+            <div class="step">
+              <button onclick="stepBio('hrv',-1)">−</button>
+              <div class="val" id="v-bio-hrv">50</div>
+              <button onclick="stepBio('hrv',1)">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="lbl">Oxygen · <small>%</small></div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="bio-dot" id="dot-oxy"></div>
+            <div class="step">
+              <button onclick="stepBio('oxy',-1)">−</button>
+              <div class="val" id="v-bio-oxy">95</div>
+              <button onclick="stepBio('oxy',1)">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="lbl">Breathing avg · <small>br/min</small></div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="bio-dot" id="dot-breath"></div>
+            <div class="step">
+              <button onclick="stepBio('breath',-1)">−</button>
+              <div class="val" id="v-bio-breath">14</div>
+              <button onclick="stepBio('breath',1)">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="lbl">Sleep score · <small>0–100</small></div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="bio-dot" id="dot-sleep"></div>
+            <div class="step">
+              <button onclick="stepBio('sleep',-1)">−</button>
+              <div class="val" id="v-bio-sleep">98</div>
+              <button onclick="stepBio('sleep',1)">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOD -->
+    <!-- DIETARY INTAKE -->
+    <div class="section" id="s-dietary">
+      <div class="section-head" onclick="toggleSec('s-dietary')">
+        <span class="ico">🍽️</span><span class="ttl">Dietary Intake</span><span class="chv">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="row">
+          <div class="lbl">Meals</div>
+          <div class="seg" id="sg-meals">
+            <button           data-v="1" onclick="pick(this)">1</button>
+            <button           data-v="2" onclick="pick(this)">2</button>
+            <button class="on" data-v="3" onclick="pick(this)">3</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="lbl">Quality</div>
+          <div class="seg" id="sg-quality">
+            <button class="on" data-v="100" onclick="pick(this);updateScores()">100%</button>
+            <button            data-v="75"  onclick="pick(this);updateScores()">75%</button>
+            <button            data-v="50"  onclick="pick(this);updateScores()">50%</button>
+            <button            data-v="25"  onclick="pick(this);updateScores()">25%</button>
+            <button            data-v="0"   onclick="pick(this);updateScores()">0%</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="lbl">Carbs</div>
+          <div class="seg" id="sg-carb">
+            <button class="on" data-v="none" onclick="pick(this);updateScores()">None</button>
+            <button           data-v="low"   onclick="pick(this);updateScores()">Low</button>
+            <button           data-v="high"  onclick="pick(this);updateScores()">High</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="lbl">Gluten</div>
+          <div class="seg" id="sg-gluten">
+            <button class="on" data-v="none" onclick="pick(this);updateScores()">None</button>
+            <button            data-v="low"  onclick="pick(this);updateScores()">Low</button>
+            <button            data-v="high" onclick="pick(this);updateScores()">High</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="lbl">Chicken</div>
+          <div class="seg" id="sg-chicken">
+            <button class="on" data-v="none" onclick="pick(this);updateScores()">None</button>
+            <button            data-v="low"  onclick="pick(this);updateScores()">Low</button>
+            <button            data-v="high" onclick="pick(this);updateScores()">High</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="lbl">Dairy</div>
+          <div class="seg" id="sg-dairy">
+            <button class="on" data-v="none" onclick="pick(this);updateScores()">None</button>
+            <button            data-v="low"  onclick="pick(this);updateScores()">Low</button>
+            <button            data-v="high" onclick="pick(this);updateScores()">High</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="lbl">Snacks</div>
+          <div class="seg" id="sg-snacks">
+            <button class="on" data-v="none" onclick="pick(this);updateScores()">None</button>
+            <button            data-v="low"  onclick="pick(this);updateScores()">Low</button>
+            <button            data-v="high" onclick="pick(this);updateScores()">High</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="lbl">Eggs</div>
+          <div class="seg" id="sg-eggs">
+            <button class="on" data-v="0"    onclick="pick(this);updateScores()">0</button>
+            <button            data-v="1"    onclick="pick(this);updateScores()">1</button>
+            <button            data-v="2"    onclick="pick(this);updateScores()">2</button>
+            <button            data-v="more" onclick="pick(this);updateScores()">More</button>
+          </div>
+        </div>
+        <div class="row" style="border-top:1px dashed #e2e8f0;margin-top:4px;padding-top:4px">
+          <div class="lbl">Coffee · <small>cups</small></div>
+          <div class="step">
+            <button onclick="step('coffee',-1)">−</button>
+            <div class="val" id="v-coffee">2</div>
+            <button onclick="step('coffee',1)">+</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="lbl">Alcohol · <small>units</small></div>
+          <div class="step">
+            <button onclick="step('alcohol',-1)">−</button>
+            <div class="val" id="v-alcohol">0</div>
+            <button onclick="step('alcohol',1)">+</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="lbl">Electrolyte water · <small>times</small></div>
+          <div class="seg" id="sg-electrolyte">
+            <button           data-v="0" onclick="pick(this);updateScores()">0</button>
+            <button           data-v="1" onclick="pick(this);updateScores()">1</button>
+            <button class="on" data-v="2" onclick="pick(this);updateScores()">2</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUPPLEMENTS -->
+    <div class="section" id="s-supp">
+      <div class="section-head" onclick="toggleSec('s-supp')">
+        <span class="ico">💊</span><span class="ttl">Supplements</span><span class="chv">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="row" style="flex-direction:column;align-items:flex-start;gap:4px">
+          <div class="lbl">Active protocol: <strong id="proto-name">None</strong></div>
+          <div style="font-size:12px;color:var(--text2)" id="proto-count">Set up in Supplements tab</div>
+        </div>
+        <div class="row">
+          <div class="lbl">Compliance</div>
+          <div class="seg" id="sg-compliance">
+            <button class="on" data-v="full"    onclick="pick(this);updateScores()">Full</button>
+            <button            data-v="partial" onclick="pick(this);updateScores()">Partial</button>
+            <button            data-v="skipped" onclick="pick(this);updateScores()">Skipped</button>
+          </div>
+        </div>
+        <div class="row col">
+          <div class="lbl">Notes <small>What did you skip?</small></div>
+          <textarea id="supp-notes" rows="2" placeholder="e.g. Skipped Omega 3"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY -->
+    <div class="section" id="s-activity">
+      <div class="section-head" onclick="toggleSec('s-activity')">
+        <span class="ico">🏃</span><span class="ttl">Activity</span><span class="chv">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="row">
+          <div class="lbl">Walk</div>
+          <div class="seg" id="sg-walk">
+            <button class="on" data-v="0"  onclick="pick(this);updateScores()">0</button>
+            <button            data-v="15" onclick="pick(this);updateScores()">15'</button>
+            <button            data-v="30" onclick="pick(this);updateScores()">30'</button>
+            <button            data-v="60" onclick="pick(this);updateScores()">60'</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="lbl">Bicycle</div>
+          <div class="seg" id="sg-bike">
+            <button class="on" data-v="0"  onclick="pick(this)">0</button>
+            <button            data-v="15" onclick="pick(this);updateScores()">15'</button>
+            <button            data-v="30" onclick="pick(this);updateScores()">30'</button>
+            <button            data-v="45" onclick="pick(this);updateScores()">45'</button>
+            <button            data-v="60" onclick="pick(this);updateScores()">60'</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="lbl">Strength</div>
+          <div class="seg" id="sg-strength">
+            <button class="on" data-v="0"  onclick="pick(this);updateScores()">0</button>
+            <button            data-v="5"  onclick="pick(this);updateScores()">5'</button>
+            <button            data-v="15" onclick="pick(this);updateScores()">15'</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="lbl">Sauna</div>
+          <div class="seg" id="sg-sauna">
+            <button class="on" data-v="0"  onclick="pick(this)">0</button>
+            <button            data-v="15" onclick="pick(this)">15'</button>
+            <button            data-v="20" onclick="pick(this)">20'</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+    <!-- SCORES -->
+    <div id="s-scores" style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:var(--radius);margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow)">
+      <div style="padding:11px 16px;background:#475569;display:flex;align-items:center;gap:10px">
+        <span style="font-size:16px">📊</span>
+        <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.85)">Scores</span>
+        <span style="font-size:10px;color:rgba(255,255,255,0.5);font-weight:400">0 = perfect · 10 = worst</span>
+      </div>
+      <div style="padding:10px 14px 12px;display:flex;flex-direction:column;gap:8px" id="scores-grid">
+        <div class="score-tile" id="sc-symptom">
+          <div class="score-tile-label">Symptoms</div>
+          <div class="score-tile-val">0</div>
+        </div>
+        <div class="score-tile" id="sc-bio">
+          <div class="score-tile-label">Biometrics</div>
+          <div class="score-tile-val">—</div>
+        </div>
+        <div class="score-tile" id="sc-dietary">
+          <div class="score-tile-label">Dietary Intake</div>
+          <div class="score-tile-val">0</div>
+        </div>
+        <div class="score-tile" id="sc-activity">
+          <div class="score-tile-label">Activity</div>
+          <div class="score-tile-val">0</div>
+        </div>
+        <div class="score-tile" id="sc-stress">
+          <div class="score-tile-label">Stress</div>
+          <div class="score-tile-val">0</div>
+        </div>
+        <div class="score-tile" id="sc-supp">
+          <div class="score-tile-label">Supplements</div>
+          <div class="score-tile-val">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:80px"></div>
+  </div><!-- /log -->
+
+  <!-- ══════════ SUPPLEMENTS ══════════ -->
+  <div id="view-supplements" class="view">
+    <p style="font-size:13px;color:var(--text2);margin-bottom:14px">
+      Define your supplement stack. When you change protocols the previous one is archived — so the analysis agent can compare outcomes before and after.
+    </p>
+    <div id="proto-list"></div>
+    <button class="btn-new" onclick="openProtoModal()">+ Start New Protocol</button>
+  </div>
+
+  <!-- ══════════ HISTORY ══════════ -->
+  <div id="view-history" class="view">
+    <p style="font-size:12px;color:var(--text2);margin-bottom:12px">
+      Scroll right to see older days. Look for patterns — does a high Food score predict symptoms the <em>next</em> day?
+    </p>
+    <div id="analysis-grid"></div>
+  </div>
+
+  <!-- ══════════ SETTINGS ══════════ -->
+  <div id="view-settings" class="view">
+    <div class="section">
+      <div class="section-head" style="cursor:default">
+        <span class="ico">☁️</span><span class="ttl">Google Drive</span>
+      </div>
+      <div class="section-body" style="padding:0">
+        <div class="s-row">
+          <div><div class="s-lbl">Storage file</div><div class="s-sub">HelseDataApp / health_log.json</div></div>
+        </div>
+        <div class="s-row">
+          <div><div class="s-lbl">Total entries</div><div class="s-sub" id="s-count">—</div></div>
+          <button class="btn-sm" onclick="refreshData()">Refresh</button>
+        </div>
+        <div class="s-row">
+          <div><div class="s-lbl">Last saved</div><div class="s-sub" id="s-lastsave">—</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-head" style="cursor:default">
+        <span class="ico">🔔</span><span class="ttl">Reminder</span>
+      </div>
+      <div class="section-body" style="padding:0">
+        <div class="s-row">
+          <div><div class="s-lbl">Nightly reminder</div><div class="s-sub">Set a phone alarm / calendar event at 22:30</div></div>
+        </div>
+        <div class="s-row">
+          <div><div class="s-lbl">Bookmark this URL</div><div class="s-sub">Add to iPhone Home Screen via Safari → Share</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-head" style="cursor:default">
+        <span class="ico">📦</span><span class="ttl">Data</span>
+      </div>
+      <div class="section-body" style="padding:0">
+        <div class="s-row">
+          <div><div class="s-lbl">Export JSON</div><div class="s-sub">Download a local copy</div></div>
+          <button class="btn-sm" onclick="exportJSON()">Export</button>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;color:var(--text2);font-size:12px;padding:20px">
+      HelseDataApp v1.0 · All data stored in your Google Drive
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- SUBMIT BUTTON (fixed bottom, log view only) -->
+<div class="submit-wrap" id="submit-wrap">
+  <button class="btn-submit" id="btn-submit" onclick="submitLog()">
+    Save Tonight's Log →
+  </button>
+</div>
+
+<!-- PROTOCOL MODAL -->
+<div class="overlay" id="modal-proto">
+  <div class="modal">
+    <h3>New Supplement Protocol</h3>
+    <div class="inp-grp">
+      <label>Protocol name</label>
+      <input type="text" id="new-proto-name" placeholder="e.g. Spring 2026 Stack" />
+    </div>
+    <div id="new-supp-rows"></div>
+    <button class="btn-new" onclick="addSuppRow()" style="margin-top:8px">+ Add supplement</button>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-ok" onclick="saveProtocol()">Save Protocol</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════
+// STATE
+// ═══════════════════════════════
+let healthLog = { entries: [], protocols: [], protocol_changes: [] };
+let stepVals = { coffee: 2, alcohol: 0 };
+let newSupps = [];
+
+// ═══════════════════════════════
+// BOOT
+// ═══════════════════════════════
+window.addEventListener('load', () => {
+  updateClock();
+  setInterval(updateClock, 30000);
+  loadData();
+});
+
+const BACKEND = 'https://script.google.com/macros/s/AKfycbyGN0m6iWRgU0XPoYUo4ensVOCqfj8lp3VASGwZpWsCWQby4ngPYqrDq3yS-tZ_BJTT/exec';
+
+function callBackend(action, payload) {
+  return new Promise((resolve, reject) => {
+    const cbName = 'cb_' + Date.now();
+    const script = document.createElement('script');
+    const params = new URLSearchParams({
+      action: action,
+      payload: JSON.stringify(payload || {}),
+      callback: cbName
+    });
+    window[cbName] = function(data) {
+      delete window[cbName];
+      document.body.removeChild(script);
+      resolve(data);
+    };
+    script.onerror = () => {
+      delete window[cbName];
+      document.body.removeChild(script);
+      reject(new Error('Network error'));
+    };
+    script.src = BACKEND + '?' + params.toString();
+    document.body.appendChild(script);
+  });
+}
+
+async function loadData() {
+  try {
+    const res = await callBackend('getHealthLog');
+    if (res.success) {
+      healthLog = res.data;
+      renderProtos();
+      renderHistory();
+      updateSettings();
+    }
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    checkSubmitVisibility();
+    updateScores();
+  } catch(err) {
+    document.getElementById('loading').innerHTML =
+      '<div style="color:#ef4444;padding:20px;text-align:center">Failed to load data.<br/>'+err+'</div>';
+  }
+}
+
+async function refreshData() {
+  setSyncStatus('syncing', 'Refreshing…');
+  try {
+    const res = await callBackend('getHealthLog');
+    if (res.success) {
+      healthLog = res.data;
+      renderProtos();
+      renderHistory();
+      updateSettings();
+      setSyncStatus('saved', 'Refreshed');
+    }
+  } catch(e) {
+    setSyncStatus('error', 'Error');
+  }
+}
+
+// ═══════════════════════════════
+// CLOCK
+// ═══════════════════════════════
+function updateClock() {
+  const now = new Date();
+  document.getElementById('date-disp').textContent =
+    now.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long' });
+  document.getElementById('time-disp').textContent =
+    now.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+}
+
+// ═══════════════════════════════
+// FORM CONTROLS
+// ═══════════════════════════════
+function pick(btn) {
+  const seg = btn.closest('.seg');
+  seg.querySelectorAll('button').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+function numOrNull(id) {
+  // Support both old input elements and new bio stepper divs
+  const el = document.getElementById(id) || document.getElementById('v-' + id);
+  if (!el) return null;
+  const v = parseFloat(el.value !== undefined ? el.value : el.textContent);
+  return isNaN(v) ? null : v;
+}
+
+const bioVals = { pulse: 43, hrv: 50, oxy: 95, breath: 14, sleep: 98 };
+const bioMin  = { pulse: 20, hrv: 0,  oxy: 80, breath: 5.0,  sleep: 0  };
+const bioMax  = { pulse: 120,hrv: 200,oxy: 100,breath: 30.0, sleep: 100 };
+
+function stepBio(field, delta) {
+  bioVals[field] = Math.round((bioVals[field] + delta) * 10) / 10;
+  bioVals[field] = Math.max(bioMin[field], Math.min(bioMax[field], bioVals[field]));
+  const el = document.getElementById('v-bio-' + field);
+  if (el) el.textContent = bioVals[field];
+  updateScores();
+}
+
+function getVal(segId) {
+  const btn = document.querySelector('#' + segId + ' button.on');
+  return btn ? btn.dataset.v : null;
+}
+
+function step(field, delta) {
+  stepVals[field] = Math.max(0, Math.min(15, stepVals[field] + delta));
+  document.getElementById('v-' + field).textContent = stepVals[field];
+  updateScores();
+}
+
+function toggleSec(id) {
+  document.getElementById(id).classList.toggle('collapsed');
+}
+
+function onset(sym, show) {
+  const el = document.getElementById('o-' + sym);
+  if (show) { el.classList.add('on'); }
+  else {
+    el.classList.remove('on');
+    const seg = document.getElementById('sg-' + sym + '-onset');
+    if (seg) {
+      seg.querySelectorAll('button').forEach(b => b.classList.remove('on'));
+      seg.querySelector('[data-v="N/A"]').classList.add('on');
+    }
+  }
+}
+
+// ═══════════════════════════════
+// SUBMIT
+// ═══════════════════════════════
+async function submitLog() {
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+  setSyncStatus('syncing', 'Saving…');
+
+  const ap = getActiveProto();
+  const entry = {
+    date: getToday(),
+    logged_at: new Date().toTimeString().slice(0,5),
+    food: {
+      carb_level:       getVal('sg-carb'),
+      quality_pct:      parseInt(getVal('sg-quality')),
+      gluten:           getVal('sg-gluten'),
+      eggs:             getVal('sg-eggs'),
+      chicken:          getVal('sg-chicken'),
+      dairy:            getVal('sg-dairy'),
+      unhealthy_snacks: getVal('sg-snacks'),
+      meals:            parseInt(getVal('sg-meals'))
+    },
+    drinks: {
+      coffee_cups:      stepVals.coffee,
+      alcohol_units:    stepVals.alcohol,
+      electrolyte_water: parseInt(getVal('sg-electrolyte'))
+    },
+    supplements: {
+      protocol_id:   ap ? ap.id : null,
+      protocol_name: ap ? ap.name : null,
+      compliance:    getVal('sg-compliance'),
+      notes:         document.getElementById('supp-notes').value.trim()
+    },
+    activity: {
+      walk_min:     parseInt(getVal('sg-walk')),
+      bicycle_min:  parseInt(getVal('sg-bike')),
+      strength_min: parseInt(getVal('sg-strength')),
+      sauna_min:    parseInt(getVal('sg-sauna'))
+    },
+    symptoms: {
+      energy:             getVal('sg-energy'),
+      fatigue:            getVal('sg-fatigue'),
+      leg_pain:           getVal('sg-legpain'),
+      bfs_level:          getVal('sg-bfs'),
+      reflux:             getVal('sg-reflux'),
+      symptom_onset_time: document.getElementById('sel-onset').value
+    },
+    stress: getVal('sg-stress') || 'none',
+    notes: document.getElementById('gen-notes').value.trim(),
+    biometrics: {
+      pulse_sleep_low: bioVals.pulse,
+      hrv_avg:         bioVals.hrv,
+      oxygen_pct:      bioVals.oxy,
+      breathing_avg:   bioVals.breath,
+      sleep_score:     bioVals.sleep
+    }
+  };
+
+  try {
+    const res = await callBackend('submitEntry', entry);
+    btn.disabled = false;
+    btn.textContent = "Save Tonight's Log →";
+    if (res.success) {
+      setSyncStatus('saved', '✓ Saved to Drive');
+      toast('✓ Logged & saved', 'ok');
+      const idx = healthLog.entries.findIndex(e => e.date === entry.date);
+      if (idx >= 0) healthLog.entries[idx] = entry;
+      else healthLog.entries.push(entry);
+      healthLog.entries.sort((a,b) => a.date.localeCompare(b.date));
+      renderHistory();
+      updateSettings();
+      document.getElementById('supp-notes').value = '';
+      document.getElementById('gen-notes').value = '';
+      document.getElementById('sel-onset').value = 'N/A';
+    } else {
+      setSyncStatus('error', 'Error');
+      toast('Save failed: ' + res.error, 'err');
+    }
+  } catch(err) {
+    btn.disabled = false;
+    btn.textContent = "Save Tonight's Log →";
+    setSyncStatus('error', 'Error');
+    toast('Error: ' + err, 'err');
+  }
+}
+
+function getToday() {
+  const now = new Date();
+  if (now.getHours() < 4) {
+    const y = new Date(now);
+    y.setDate(y.getDate() - 1);
+    return y.toISOString().slice(0,10);
+  }
+  return now.toISOString().slice(0,10);
+}
+
+// ═══════════════════════════════
+// PROTOCOLS
+// ═══════════════════════════════
+function getActiveProto() {
+  return (healthLog.protocols || []).find(p => p.active) || null;
+}
+
+function renderProtos() {
+  const ap = getActiveProto();
+  document.getElementById('proto-name').textContent = ap ? ap.name : 'None';
+  document.getElementById('proto-count').textContent =
+    ap ? ap.supplements.length + ' supplements' : 'Set up in Supplements tab';
+
+  const list = document.getElementById('proto-list');
+  const protos = healthLog.protocols || [];
+  if (!protos.length) {
+    list.innerHTML = '<p style="color:var(--text2);font-size:13px;padding:4px 0">No protocols yet.</p>';
+    return;
+  }
+  list.innerHTML = [...protos].reverse().map(p => `
+    <div class="proto-card">
+      <div class="proto-top">
+        <strong style="font-size:14px">${p.name}</strong>
+        <span class="badge ${p.active ? '' : 'old'}">${p.active ? 'Active' : 'Archived'}</span>
+      </div>
+      <div class="proto-meta">Started: ${p.started}${p.ended ? ' · Ended: '+p.ended : ''}</div>
+      ${p.supplements.map(s => `
+        <div class="supp-row">
+          <span class="sdot"></span>
+          ${s.name} — ${s.dose}
+          <span style="color:var(--text2);font-size:12px;margin-left:auto">${s.timing}</span>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function openProtoModal() {
+  newSupps = [];
+  document.getElementById('new-proto-name').value = '';
+  document.getElementById('new-supp-rows').innerHTML = '';
+  document.getElementById('modal-proto').classList.add('open');
+}
+
+function addSuppRow() {
+  const idx = newSupps.length;
+  newSupps.push({ name:'', dose:'', timing:'morning' });
+  const div = document.createElement('div');
+  div.style.cssText = 'display:grid;grid-template-columns:1fr 70px 85px;gap:7px;margin-bottom:7px';
+  div.innerHTML = `
+    <div class="inp-grp" style="margin:0">
+      <input type="text" placeholder="Supplement" oninput="newSupps[${idx}].name=this.value" />
+    </div>
+    <div class="inp-grp" style="margin:0">
+      <input type="text" placeholder="Dose" oninput="newSupps[${idx}].dose=this.value" />
+    </div>
+    <div class="inp-grp" style="margin:0">
+      <select onchange="newSupps[${idx}].timing=this.value">
+        <option value="morning">Morning</option>
+        <option value="midday">Midday</option>
+        <option value="evening">Evening</option>
+        <option value="bedtime">Bedtime</option>
+        <option value="with food">With food</option>
+      </select>
+    </div>
+  `;
+  document.getElementById('new-supp-rows').appendChild(div);
+}
+
+async function saveProtocol() {
+  const name = document.getElementById('new-proto-name').value.trim();
+  if (!name) { toast('Protocol name required', 'err'); return; }
+  const filled = newSupps.filter(s => s.name.trim());
+  if (!filled.length) { toast('Add at least one supplement', 'err'); return; }
+
+  const proto = {
+    id: 'P' + Date.now(),
+    name,
+    started: new Date().toISOString().slice(0,10),
+    ended: null,
+    active: true,
+    supplements: filled
+  };
+
+  try {
+    const res = await callBackend('saveProtocol', proto);
+    if (res.success) {
+      (healthLog.protocols || []).forEach(p => {
+        if (p.active) { p.active = false; p.ended = proto.started; }
+      });
+      if (!healthLog.protocols) healthLog.protocols = [];
+      healthLog.protocols.push(proto);
+      renderProtos();
+      closeModal();
+      toast('Protocol saved', 'ok');
+    } else {
+      toast('Save failed', 'err');
+    }
+  } catch(e) {
+    toast('Error saving protocol', 'err');
+  }
+}
+
+function closeModal() {
+  document.getElementById('modal-proto').classList.remove('open');
+}
+
+// ═══════════════════════════════
+// HISTORY
+// ═══════════════════════════════
+function renderHistory() {
+  const container = document.getElementById('analysis-grid');
+  if (!container) return;
+  const allEntries = [...(healthLog.entries || [])];
+  const N = Math.min(allEntries.length, 30);
+  const entries = allEntries.slice(-N); // oldest→newest left→right
+
+  if (!entries.length) {
+    container.innerHTML = '<p style="color:var(--text2);font-size:13px">No entries yet.</p>';
+    return;
+  }
+
+  // Pre-compute all scores
+  const scores = entries.map((e, i) => ({
+    date:       e.date,
+    symptoms:   symptomScore(e),
+    biometrics: bioMetricScore(e),
+    dietary:    dietaryScore(e),
+    stress:     stressScore(e),
+    activity:   activityScore(e),
+    supp:       suppScore(e)
+  }));
+
+  const inputMetrics = [
+    { key: 'biometrics', label: 'Biometrics' },
+    { key: 'dietary',    label: 'Dietary'    },
+    { key: 'stress',     label: 'Stress'     },
+    { key: 'activity',   label: 'Activity'   },
+    { key: 'supp',       label: 'Supps'      },
+  ];
+  const outcomeMetrics = [
+    { key: 'symptoms', label: 'Symptoms' },
+  ];
+
+  const CELL = 26; // px per day column
+  const LABEL_W = 80;
+  const totalW = LABEL_W + entries.length * CELL;
+
+  // Date header
+  const dateRow = entries.map((e, i) => {
+    const d = new Date(e.date + 'T00:00:00');
+    const day = d.getDate();
+    const mon = d.toLocaleString('default', { month: 'short' });
+    const isFirst = i === 0 || entries[i-1].date.slice(5,7) !== e.date.slice(5,7);
+    const label = isFirst ? `${day}<br><span style="font-size:8px">${mon}</span>` : `${day}`;
+    return `<div style="width:${CELL}px;text-align:center;font-size:10px;font-weight:600;color:var(--text2);line-height:1.2;padding-bottom:4px">${label}</div>`;
+  }).join('');
+
+  function renderRows(metricList, bgColor) {
+    return metricList.map(m => {
+      const cells = scores.map(s => {
+        const sc = s[m.key];
+        const col = sc === null ? '#e5e7eb' : scoreColor(sc);
+        const label = sc === null ? '—' : sc;
+        return `<div style="width:${CELL}px;padding:3px 3px;" title="${m.label}: ${label}">
+          <div style="width:100%;height:26px;border-radius:4px;background:${col};opacity:${sc === null ? 0.4 : 1};"></div>
+        </div>`;
+      }).join('');
+      return `<div style="display:flex;align-items:center;border-top:1px solid #e5e7eb;background:${bgColor};">
+        <div style="width:${LABEL_W}px;min-width:${LABEL_W}px;font-size:11px;font-weight:700;color:#374151;padding:8px 8px 8px 0;border-right:2px solid #e5e7eb;">${m.label}</div>
+        <div style="display:flex;align-items:center;">${cells}</div>
+      </div>`;
+    }).join('');
+  }
+
+  const inputRows   = renderRows(inputMetrics,   'transparent');
+  const outcomeRows = renderRows(outcomeMetrics,  '#fef9ec');
+
+  container.innerHTML = `
+    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px">
+      <div style="min-width:${totalW}px">
+        <div style="display:flex;padding-left:${LABEL_W}px;border-bottom:2px solid #cbd5e1">
+          ${dateRow}
+        </div>
+        <div style="display:flex;padding-left:${LABEL_W}px;">
+          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#1e40af;padding:4px 0 2px 6px">Inputs</div>
+        </div>
+        ${inputRows}
+        <div style="height:10px;background:transparent;border-top:3px solid #cbd5e1;margin-top:2px"></div>
+        <div style="display:flex;padding-left:${LABEL_W}px;padding-top:2px">
+          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#92400e;padding:3px 0 3px 6px">Outcome</div>
+        </div>
+        ${outcomeRows}
+      </div>
+    </div>
+    <p style="font-size:11px;color:var(--text3);margin-top:10px;text-align:center">← scroll · ${N} days · green = good · red = bad</p>
+  `;
+}
+
+// ── Scoring helpers ──
+function scoreColor(score) {
+  if (score <= 1) return '#10b981';
+  if (score <= 4) return '#f59e0b';
+  return '#ef4444';
+}
+
+function symptomScore(e) {
+  const s = e.symptoms || {};
+  const energy  = {high:0, medium:1, low:2}[s.energy]   ?? 1;
+  const fatigue = {none:0, low:1, medium:2, high:3}[s.fatigue] ?? 0;
+  const leg     = {none:0, low:1, medium:2, high:3}[s.leg_pain] ?? 0;
+  const bfs     = {none:0, low:1, medium:2, high:3}[s.bfs_level] ?? 0;
+  const reflux  = {none:0, low:1, medium:2, high:3}[s.reflux]   ?? 0;
+  return Math.min(energy + fatigue + leg + bfs + reflux, 10);
+}
+
+function stressScore(e) {
+  return {none:0, low:4, high:9}[e.stress] ?? 0;
+}
+
+function dietaryScore(e) {
+  return Math.round((foodScore(e) + drinkScore(e)) / 2);
+}
+
+function foodScore(e) {
+  const f = e.food || {};
+  const quality  = {100:0, 75:1, 50:3, 25:5, 0:7}[f.quality_pct] ?? 0;
+  const carb     = {none:0, low:1, high:2}[f.carb_level] ?? 0;
+  const gluten   = {none:0, low:1, high:3}[f.gluten] ?? 0;
+  const dairy    = {none:0, low:1, high:2}[f.dairy] ?? 0;
+  const snacks   = {none:0, low:2, high:4}[f.unhealthy_snacks] ?? 0;
+  const eggs     = {0:0, 1:0, 2:1, more:1}[f.eggs] ?? 0;
+  const chicken  = {none:0, low:0, high:1}[f.chicken] ?? 0;
+  return Math.min(quality + carb + gluten + dairy + snacks + eggs + chicken, 10);
+}
+
+function drinkScore(e) {
+  const d = e.drinks || {};
+  const alcohol = Math.min((d.alcohol_units || 0) * 2, 6);
+  const coffee  = d.coffee_cups <= 2 ? 0 : d.coffee_cups <= 4 ? 1 : 2;
+  const elec    = {2:0, 1:1, 0:2}[d.electrolyte_water] ?? 0;
+  return Math.min(alcohol + coffee + elec, 10);
+}
+
+function suppScore(e) {
+  const comp = (e.supplements || {}).compliance;
+  return {full:0, partial:4, skipped:10}[comp] ?? 0;
+}
+
+function bioMetricScore(e) {
+  const b = e.biometrics || {};
+  const ratings = []; // 0=green, 1=yellow, 2=red per metric
+
+  if (b.pulse_sleep_low != null)
+    ratings.push(b.pulse_sleep_low <= 50 ? 0 : b.pulse_sleep_low <= 55 ? 1 : 2);
+  if (b.hrv_avg != null)
+    ratings.push(b.hrv_avg >= 50 ? 0 : b.hrv_avg >= 30 ? 1 : 2);
+  if (b.oxygen_pct != null)
+    ratings.push(b.oxygen_pct >= 95 ? 0 : b.oxygen_pct >= 93 ? 1 : 2);
+  if (b.breathing_avg != null) {
+    const br = b.breathing_avg;
+    ratings.push((br >= 12 && br <= 16) ? 0 : br <= 18 ? 1 : 2);
+  }
+  if (b.sleep_score != null)
+    ratings.push(b.sleep_score >= 95 ? 0 : b.sleep_score >= 90 ? 1 : 2);
+
+  if (!ratings.length) return null;
+
+  const reds    = ratings.filter(r => r === 2).length;
+  const yellows = ratings.filter(r => r === 1).length;
+
+  // Any red = red
+  if (reds > 0) return 8;
+  // 4-5 yellows = red
+  if (yellows >= 4) return 8;
+  // 2-3 yellows = yellow
+  if (yellows >= 2) return 4;
+  // 0-1 yellows, no reds = green
+  return 0;
+}
+
+function bioScoreFromForm() {
+  const b = {
+    pulse_sleep_low: bioVals.pulse,
+    hrv_avg:         bioVals.hrv,
+    oxygen_pct:      bioVals.oxy,
+    breathing_avg:   bioVals.breath,
+    sleep_score:     bioVals.sleep
+  };
+  return bioMetricScore({ biometrics: b });
+}
+
+// Update bio dots live
+function updateBioDots() {
+  function dot(id, rating) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.background = rating === 0 ? '#10b981' : rating === 1 ? '#f59e0b' : '#ef4444';
+  }
+  dot('dot-pulse', bioVals.pulse <= 50 ? 0 : bioVals.pulse <= 55 ? 1 : 2);
+  dot('dot-hrv',   bioVals.hrv >= 50 ? 0 : bioVals.hrv >= 30 ? 1 : 2);
+  dot('dot-oxy',   bioVals.oxy >= 95 ? 0 : bioVals.oxy >= 93 ? 1 : 2);
+  const br = bioVals.breath;
+  dot('dot-breath', (br >= 12 && br <= 16) ? 0 : br <= 18 ? 1 : 2);
+  dot('dot-sleep', bioVals.sleep >= 95 ? 0 : bioVals.sleep >= 90 ? 1 : 2);
+}
+
+function activityTotal(a) {
+  return (a.walk_min || 0) + (a.bicycle_min || 0) + (a.strength_min || 0);
+}
+
+function activityScore(e) {
+  const entries = healthLog.entries || [];
+  const idx = entries.findIndex(en => en.date === e.date);
+  const todayActive = activityTotal(e.activity || {}) > 0;
+  if (todayActive) return 0;
+  // Today inactive — look back
+  const prev1 = idx > 0 ? entries[idx - 1] : null;
+  const prev1Active = prev1 ? activityTotal(prev1.activity || {}) > 0 : true;
+  if (prev1Active) return 0; // inactive today, active yesterday = green
+  const prev2 = idx > 1 ? entries[idx - 2] : null;
+  const prev2Active = prev2 ? activityTotal(prev2.activity || {}) > 0 : true;
+  if (prev2Active) return 4; // 2 days inactive = yellow
+  return 8; // 3+ days inactive = red
+}
+
+function activityScoreFromForm() {
+  const walk  = parseInt(getVal('sg-walk')     || '0');
+  const bike  = parseInt(getVal('sg-bike')     || '0');
+  const str   = parseInt(getVal('sg-strength') || '0');
+  const todayActive = (walk + bike + str) > 0;
+  if (todayActive) return 0;
+  // Today inactive — look at last 2 logged entries
+  const entries = healthLog.entries || [];
+  const prev1 = entries.length >= 1 ? entries[entries.length - 1] : null;
+  const prev1Active = prev1 ? activityTotal(prev1.activity || {}) > 0 : true;
+  if (prev1Active) return 0; // inactive today, active yesterday = green
+  const prev2 = entries.length >= 2 ? entries[entries.length - 2] : null;
+  const prev2Active = prev2 ? activityTotal(prev2.activity || {}) > 0 : true;
+  if (prev2Active) return 4; // 2 days inactive = yellow
+  return 8; // 3+ days inactive = red
+}
+
+function setTile(id, score) {
+  const tile = document.getElementById(id);
+  if (!tile) return;
+  const val = tile.querySelector('.score-tile-val');
+  const color = scoreColor(score);
+  val.textContent = score;
+  val.style.color = color;
+  tile.style.borderLeftColor = color;
+}
+
+function updateScores() {
+  // symptom score bar (inline in symptoms section)
+  const fake = { symptoms: {
+    energy:    getVal('sg-energy')   || 'high',
+    fatigue:   getVal('sg-fatigue')  || 'none',
+    leg_pain:  getVal('sg-legpain')  || 'none',
+    bfs_level: getVal('sg-bfs')      || 'none',
+    reflux:    getVal('sg-reflux')   || 'none'
+  }};
+  const ss = symptomScore(fake);
+  const sc = scoreColor(ss);
+  // food score
+  const fakeEntry = {
+    food: {
+      quality_pct:      parseInt(getVal('sg-quality') || '100'),
+      carb_level:       getVal('sg-carb') || 'low',
+      gluten:           getVal('sg-gluten') || 'none',
+      dairy:            getVal('sg-dairy') || 'none',
+      unhealthy_snacks: getVal('sg-snacks') || 'none',
+      eggs:             getVal('sg-eggs') || '0',
+      chicken:          getVal('sg-chicken') || 'none'
+    },
+    drinks: {
+      alcohol_units:    stepVals.alcohol || 0,
+      coffee_cups:      stepVals.coffee || 0,
+      electrolyte_water: parseInt(getVal('sg-electrolyte') || '2')
+    },
+    supplements: { compliance: getVal('sg-compliance') || 'full' },
+    activity: {
+      walk_min:     parseInt(getVal('sg-walk') || '0'),
+      bicycle_min:  parseInt(getVal('sg-bike') || '0'),
+      strength_min: parseInt(getVal('sg-strength') || '0')
+    }
+  };
+
+  setTile('sc-dietary',  dietaryScore(fakeEntry));
+  setTile('sc-supp',     suppScore(fakeEntry));
+  setTile('sc-activity', activityScoreFromForm());
+  setTile('sc-stress',   stressScore({ stress: getVal('sg-stress') || 'none' }));
+  setTile('sc-symptom',  ss);
+
+  // biometrics
+  updateBioDots();
+  const bs = bioScoreFromForm();
+  setTile('sc-bio', bs === null ? 0 : bs);
+}
+
+// Keep old name as alias so existing onclick calls still work
+function updateScore() { updateScores(); }
+
+function renderScoreChart() {
+  const canvas = document.getElementById('score-chart');
+  if (!canvas) return;
+  const entries = [...(healthLog.entries || [])].slice(-14);
+  if (entries.length < 2) {
+    canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+    return;
+  }
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.offsetWidth;
+  const H = 120;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = { l: 28, r: 10, t: 10, b: 24 };
+  const cW = W - pad.l - pad.r;
+  const cH = H - pad.t - pad.b;
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(0,0,0,0.06)';
+  ctx.lineWidth = 1;
+  [0,2,4,6,8,10].forEach(v => {
+    const y = pad.t + cH - (v / 10 * cH);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + cW, y); ctx.stroke();
+    ctx.fillStyle = 'rgba(107,114,128,0.7)';
+    ctx.font = '9px Arial';
+    ctx.textAlign = 'right';
+    ctx.fillText(v, pad.l - 4, y + 3);
+  });
+
+  const scores = entries.map(e => symptomScore(e));
+  const step = cW / (scores.length - 1);
+
+  // Fill gradient
+  const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + cH);
+  grad.addColorStop(0, 'rgba(37,99,235,0.12)');
+  grad.addColorStop(1, 'rgba(37,99,235,0.01)');
+  ctx.beginPath();
+  scores.forEach((s, i) => {
+    const x = pad.l + i * step;
+    const y = pad.t + cH - (s / 10 * cH);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.lineTo(pad.l + (scores.length - 1) * step, pad.t + cH);
+  ctx.lineTo(pad.l, pad.t + cH);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  scores.forEach((s, i) => {
+    const x = pad.l + i * step;
+    const y = pad.t + cH - (s / 10 * cH);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    // Color segment
+  });
+  ctx.strokeStyle = '#3b82f6';
+  ctx.stroke();
+
+  // Dots + date labels
+  scores.forEach((s, i) => {
+    const x = pad.l + i * step;
+    const y = pad.t + cH - (s / 10 * cH);
+    ctx.beginPath();
+    ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = scoreColor(s);
+    ctx.fill();
+    // Date label every 3rd or first/last
+    if (i === 0 || i === scores.length - 1 || (scores.length <= 7)) {
+      ctx.fillStyle = 'rgba(107,114,128,0.8)';
+      ctx.font = '9px Arial';
+      ctx.textAlign = 'center';
+      const d = entries[i].date.slice(5); // MM-DD
+      ctx.fillText(d, x, H - 6);
+    }
+  });
+}
+
+function fmtDate(d) {
+  return new Date(d+'T12:00:00').toLocaleDateString('en-GB',
+    { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+}
+
+// ═══════════════════════════════
+// SETTINGS
+// ═══════════════════════════════
+function updateSettings() {
+  const n = (healthLog.entries || []).length;
+  document.getElementById('s-count').textContent = n + ' day' + (n!==1?'s':'') + ' logged';
+  const now = new Date();
+  document.getElementById('s-lastsave').textContent =
+    'Today at ' + now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(healthLog,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'health_log_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+}
+
+// ═══════════════════════════════
+// NAV
+// ═══════════════════════════════
+function showView(name, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  btn.classList.add('active');
+  checkSubmitVisibility();
+  if (name === 'history') setTimeout(renderHistory, 50);
+}
+
+function checkSubmitVisibility() {
+  const logActive = document.getElementById('view-log').classList.contains('active');
+  document.getElementById('submit-wrap').style.display = logActive ? 'block' : 'none';
+}
+
+// ═══════════════════════════════
+// UI HELPERS
+// ═══════════════════════════════
+function setSyncStatus(state, text) {
+  const el = document.getElementById('sync');
+  el.textContent = text;
+  el.className = 'sync-badge ' + state;
+}
+
+let toastTimer;
+function toast(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + (type||'');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = 'toast'; }, 3000);
+}
+</script>
+</body>
+</html>
